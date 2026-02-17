@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>云杉推拉流 YsLiver</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="header">
+        <h1>云杉推拉流 YsLiver</h1>
+        <a href="/logout" class="logout">退出</a>
+    </div>
+    <div class="main-container">
+        <div class="sidebar">
+            <ul class="menu">
+                <li><a href="#" class="menu-item active" data-page="status">系统状态</a></li>
+                <li><a href="#" class="menu-item" data-page="streams">流配置</a></li>
+                <li><a href="#" class="menu-item" data-page="system">系统设置</a></li>
+                <li><a href="#" class="menu-item" data-page="password">密码设置</a></li>
+            </ul>
+        </div>
+        <div class="content">
+            <!-- 系统状态页面 -->
+            <div id="page-status" class="page active">
+                <div class="card">
+                    <h2>系统状态</h2>
+                    <div id="statusContent">
+                        <div class="status-info">
+                            <div class="info-row">
+                                <span class="label">启动时间:</span>
+                                <span id="startTime">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">运行时长:</span>
+                                <span id="uptime">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">CPU核心数:</span>
+                                <span id="cpuCores">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Goroutine数:</span>
+                                <span id="goroutines">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">内存占用:</span>
+                                <span id="memoryAlloc">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">总拉流速率:</span>
+                                <span id="totalPullRate">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">总推流速率:</span>
+                                <span id="totalPushRate">-</span>
+                            </div>
+                        </div>
+                        <table id="statusTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>编解码</th>
+                                    <th>拉流状态</th>
+                                    <th>拉流速率</th>
+                                    <th>推流数</th>
+                                    <th>推流状态</th>
+                                    <th>推流速率</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statusBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 流配置页面 -->
+            <div id="page-streams" class="page">
+                <div class="card">
+                    <h2>流配置</h2>
+                    <button class="add-btn btn-success" onclick="showAddStreamDialog()">添加流</button>
+                    <table id="streamsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>拉流地址</th>
+                                <th>推流地址1</th>
+                                <th>推流地址2</th>
+                                <th>推流地址3</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="streamsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 系统设置页面 -->
+            <div id="page-system" class="page">
+                <div class="card">
+                    <h2>系统设置</h2>
+                    <table>
+                        <tr>
+                            <th>HTTP端口:</th>
+                            <td><input type="text" id="port"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><button onclick="saveSystemSettings()">保存设置</button></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 密码设置页面 -->
+            <div id="page-password" class="page">
+                <div class="card">
+                    <h2>密码设置</h2>
+                    <table>
+                        <tr>
+                            <th>用户名:</th>
+                            <td><input type="text" id="username"></td>
+                        </tr>
+                        <tr>
+                            <th>新密码:</th>
+                            <td><input type="password" id="password" placeholder="留空则不修改"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><button onclick="savePasswordSettings()">保存设置</button></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 添加流对话框 -->
+    <div id="addStreamDialog" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加新流</h3>
+                <span class="close" onclick="closeAddStreamDialog()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>拉流地址:</label>
+                    <input type="text" id="newPullUrl" placeholder="rtsp://127.0.0.1:554/stream_1">
+                </div>
+                <div class="form-group">
+                    <label>推流地址1:</label>
+                    <input type="text" id="newPushUrl1" placeholder="rtsp://127.0.0.1:5544/live/xxx">
+                </div>
+                <div class="form-group">
+                    <label>推流地址2 (可选):</label>
+                    <input type="text" id="newPushUrl2" placeholder="rtsp://127.0.0.1:5544/live/xxx">
+                </div>
+                <div class="form-group">
+                    <label>推流地址3 (可选):</label>
+                    <input type="text" id="newPushUrl3" placeholder="rtsp://127.0.0.1:5544/live/xxx">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeAddStreamDialog()">取消</button>
+                <button class="btn-success" onclick="confirmAddStream()">添加</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/app.js"></script>
+</body>
+</html>

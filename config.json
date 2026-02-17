@@ -1,0 +1,28 @@
+{
+  "http": {
+    "port": 8080,
+    "username": "admin",
+    "password": "admin123"
+  },
+  "streams": [
+    {
+      "pull_url": "rtsp://127.0.0.1:554/stream_2",
+      "push_urls": [
+        "rtsp://127.0.0.1:5544/live/lp26"
+      ]
+    },
+    {
+      "pull_url": "rtsp://127.0.0.1:554/stream_1",
+      "push_urls": [
+        "rtsp://127.0.0.1:5544/live/lp29",
+        "rtsp://127.0.0.1:5544/live/lp30"
+      ]
+    },
+    {
+      "pull_url": "rtsp://127.0.0.1:554/stream_3",
+      "push_urls": [
+        "rtsp://127.0.0.1:5544/live/aa"
+      ]
+    }
+  ]
+}
